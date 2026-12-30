@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081321">
+
+<title>J.A.R.V.I.S. — Personal Command Center</title>
+
+<style>
+:root {
+ --bg:#081321;
+ --panel:#0d1d30;
+ --panel2:#10263b;
+ --line:#285579;
+ --cyan:#72d4ff;
+ --ice:#d5efff;
+ --muted:#83a9c5;
+ --pink:#b7a4ff;
+ --good:#8de6c1;
+ --shadow:0 12px 35px #02081188;
+ --radius:18px;
+}
+
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ background:
+ radial-gradient(ellipse at 70% -10%,#173653 0,transparent 42%),
+ var(--bg);
+ color:var(--ice);
+ font:15px/1.5 Inter,system-ui,sans-serif;
+ min-height:100vh;
+}
+
+button,input,textarea,select {
+ font:inherit;
+}
+
+button {
+ cursor:pointer;
+}
+
+.shell {
+ max-width:1250px;
+ margin:auto;
+ padding:22px;
+}
+
+header {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ margin-bottom:20px;
+}
+
+.brand {
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+
+.orb {
+ width:48px;
+ height:48px;
+ border:1px solid var(--cyan);
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ color:var(--cyan);
+ box-shadow:0 0 22px #72d4ff44;
+ font-size:23px;
+}
+
+h1 {
+ font-size:clamp(20px,3vw,27px);
+ letter-spacing:.13em;
+ margin:0;
+}
+
+.subtitle {
+ color:var(--muted);
+ font-size:11px;
+ letter-spacing:.18em;
+}
+
+.header-right {
+ text-align:right;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.online {
+ color:var(--good);
+}
+
+.topline {
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:#0b1b2bd9;
+ padding:12px 16px;
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+
+.topline span {
+ font-size:11px;
+ color:var(--muted);
+ letter-spacing:.12em;
+}
+
+.topline strong {
+ display:block;
+ color:var(--ice);
+ font-size:13px;
+ margin-top:2px;
+}
+
+.layout {
+ display:grid;
+ grid-template-columns:215px 1fr;
+ gap:18px;
+}
+
+.nav {
+ background:#0b1a2a;
+ border:1px solid var(--line);
+ border-radius:var(--radius);
+ padding:10px;
+ height:max-content;
+ box-shadow:var(--shadow);
+}
+
+.nav button {
+ width:100%;
+ text-align:left;
+ background:transparent;
+ color:var(--muted);
+ border:1px solid transparent;
+ padding:13px 12px;
+ border-radius:12px;
+ margin:3px 0;
+ transition:.2s;
+}
+
+.nav button:hover,
+.nav button.active {
+ background:linear-gradient(100deg,#15344d,#10263b);
+ border-color:#32658a;
+ color:var(--ice);
+}
+
+.nav button.active {
+ box-shadow:inset 3px 0 var(--cyan);
+}
+
+.nav small {
+ display:block;
+ font-size:10px;
+ color:#7194af;
+ margin-top:2px;
+}
+
+main {
+ min-width:0;
+}
+
+.panel {
+ background:linear-gradient(145deg,#102338ee,#0b1929f5);
+ border:1px solid var(--line);
+ border-radius:var(--radius);
+ padding:20px;
+ box-shadow:var(--shadow);
+}
+
+.pagehead {
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.pagehead h2 {
+ margin:0;
+ font-size:21px;
+}
+
+.pagehead p {
+ margin:4px 0 0;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.badge {
+ border:1px solid #34799d;
+ color:var(--cyan);
+ border-radius:99px;
+ padding:5px 10px;
+ font-size:10px;
+ letter-spacing:.12em;
+ white-space:nowrap;
+}
+
+.grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+
+.card {
+ background:#0a1929;
+ border:1px solid #214968;
+ border-radius:15px;
+ padding:16px;
+ min-width:0;
+}
+
+.card h3 {
+ margin:0 0 8px;
+ font-size:14px;
+ color:var(--cyan);
+}
+
+.card p {
+ margin:0;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.metric {
+ font-size:25px;
+ font-weight:650;
+ margin:5px 0;
+}
+
+.metric small {
+ font-size:11px;
+ color:var(--muted);
+ font-weight:400;
+}
+
+.row {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.actions {
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:13px;
+}
+
+.btn {
+ background:#153550;
+ color:var(--ice);
+ border:1px solid #39779c;
+ border-radius:10px;
+ padding:9px 13px;
+ font-size:12px;
+}
+
+.btn:hover {
+ background:#1b4969;
+}
+
+.btn.primary {
+ background:#174663;
+ border-color:var(--cyan);
+ color:white;
+}
+
+.btn.soft {
+ background:#171f3b;
+ border-color:#514b83;
+}
+
+.btn.danger {
+ border-color:#8c5366;
+ background:#382032;
+}
+
+.list {
+ display:grid;
+ gap:8px;
+}
+
+.list button {
+ width:100%;
+ text-align:left;
+ background:#0d2032;
+ color:var(--ice);
+ border:1px solid #244c6a;
+ border-radius:10px;
+ padding:11px;
+}
+
+.list button:hover {
+ border-color:var(--cyan);
+}
+
+input,textarea,select {
+ width:100%;
+ background:#071522;
+ color:var(--ice);
+ border:1px solid #2a5878;
+ border-radius:10px;
+ padding:10px;
+ outline:none;
+}
+
+textarea {
+ min-height:110px;
+ resize:vertical;
+}
+
+label {
+ display:block;
+ color:var(--muted);
+ font-size:12px;
+ margin:10px 0 5px;
+}
+
+.console {
+ background:#06111d;
+ border:1px solid #23506e;
+ border-radius:12px;
+ padding:12px;
+ min-height:125px;
+ color:#9bd8f6;
+ font:12px/1.6 monospace;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+
+.tabs {
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin:10px 0;
+}
+
+.tabs button {
+ padding:7px 10px;
+ border-radius:9px;
+ border:1px solid #2a5575;
+ background:#0b1a2a;
+ color:var(--muted);
+ font-size:11px;
+}
+
+.tabs button.active {
+ color:var(--ice);
+ border-color:var(--cyan);
+ background:#14334b;
+}
+
+.progress {
+ height:7px;
+ background:#172b3d;
+ border-radius:9px;
+ overflow:hidden;
+ margin-top:10px;
+}
+
+.progress i {
+ display:block;
+ width:78%;
+ height:100%;
+ background:linear-gradient(90deg,#4caedb,var(--pink));
+ border-radius:9px;
+}
+
+.footer {
+ color:#6689a5;
+ text-align:center;
+ font-size:10px;
+ letter-spacing:.13em;
+ margin:18px 0 4px;
+}
+
+.hidden {
+ display:none!important;
+}
+
+.hint {
+ font-size:11px;
+ color:#789ab4;
+ margin-top:8px;
+}
+
+.switch {
+ accent-color:#72d4ff;
+}
+
+@media(max-width:760px) {
+ .shell {
+  padding:13px;
+ }
+
+ .layout {
+  grid-template-columns:1fr;
+ }
+
+ .nav {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+ }
+
+ .nav button {
+  text-align:center;
+  padding:10px 5px;
+  font-size:11px;
+ }
+
+ .nav small {
+  display:none;
+ }
+
+ .grid {
+  grid-template-columns:1fr;
+ }
+
+ .header-right {
+  font-size:10px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<header>
+
+ <div class="brand">
+
+  <div class="orb">✧</div>
+
+  <div>
+   <h1>J.A.R.V.I.S.</h1>
+   <div class="subtitle">
+    PERSONAL COMMAND CENTER · v3.0
+   </div>
+  </div>
+
+ </div>
+
+ <div class="header-right">
+  <div class="online">● SYSTEM ONLINE</div>
+  <div id="clock">--:--:--</div>
+  <div>PERSONAL COMMAND SYSTEM</div>
+ </div>
+
+</header>
+
+<div class="topline">
+
+ <div>
+  <span>SYSTEM</span>
+  <strong>J.A.R.V.I.S.</strong>
+ </div>
+
+ <div>
+  <span>VERSION</span>
+  <strong>3.0.0</strong>
+ </div>
+
+ <div>
+  <span>INTERFACE</span>
+  <strong>KAWAII HOLOGRAPHIC</strong>
+ </div>
+
+ <div>
+  <span>CORE</span>
+  <strong class="online">● LOCAL UI READY</strong>
+ </div>
+
+ <div>
+  <span>SECURITY</span>
+  <strong>LOCAL SESSION</strong>
+ </div>
+
+</div>
+
+<div class="layout">
+
+<nav class="nav">
+
+ <button class="active" data-page="dashboard">
+  ⌂ Dashboard
+  <small>System overview</small>
+ </button>
+
+ <button data-page="commands">
+  ⌘ Commands
+  <small>Command console</small>
+ </button>
+
+ <button data-page="lab">
+  ⌁ Code Lab
+  <small>Build & develop</small>
+ </button>
+
+ <button data-page="tools">
+  ⚙ Developer Tools
+  <small>Utilities</small>
+ </button>
+
+ <button data-page="security">
+  ◇ Security Center
+  <small>Protect & review</small>
+ </button>
+
+ <button data-page="settings">
+  ☷ Settings
+  <small>Personalise interface</small>
+ </button>
+
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="panel page">
+
+ <div class="pagehead">
+  <div>
+   <h2>Welcome back, sir.</h2>
+   <p>Your command deck is ready. What shall we work on?</p>
+  </div>
+
+  <span class="badge">ALL SYSTEMS NOMINAL</span>
+ </div>
+
+ <div class="grid">
+
+  <article class="card">
+   <h3>◉ Core status</h3>
+   <div class="metric online">ONLINE</div>
+   <p>Interface operational · browser session active</p>
+  </article>
+
+  <article class="card">
+   <h3>◇ Security status</h3>
+   <div class="metric">LOCAL <small>SESSION</small></div>
+   <p>This page stores settings only in this browser.</p>
+  </article>
+
+  <article class="card">
+   <h3>⟳ Processing</h3>
+   <div class="metric">READY</div>
+   <p>Awaiting your next instruction.</p>
+   <div class="progress"><i></i></div>
+  </article>
+
+  <article class="card">
+   <h3>⌁ Connections</h3>
+   <div class="metric">1 <small>INTERFACE</small></div>
+   <p>No external JARVIS Core connection configured.</p>
+  </article>
+
+ </div>
+
+ <div class="card" style="margin-top:13px">
+
+  <div class="row">
+   <h3>Quick commands</h3>
+   <span class="hint">Select to run locally</span>
+  </div>
+
+  <div class="actions">
+   <button class="btn primary" data-command="/help">/help</button>
+   <button class="btn" data-command="/status">/status</button>
+   <button class="btn" data-command="/code">/code</button>
+   <button class="btn" data-command="/debug">/debug</button>
+   <button class="btn soft" data-command="/menu">/menu</button>
+  </div>
+
+ </div>
+
+</section>
+
+<!-- COMMANDS -->
+
+<section id="commands" class="panel page hidden">
+
+ <div class="pagehead">
+  <div>
+   <h2>Command console</h2>
+   <p>Run a built-in interface command or enter your own request.</p>
+  </div>
+  <span class="badge">COMMANDS</span>
+ </div>
+
+ <div class="grid">
+
+  <div class="card">
+   <h3>Available commands</h3>
+   <div class="list" id="commandList"></div>
+  </div>
+
+  <div class="card">
+   <h3>Terminal</h3>
+
+   <form id="cmdForm">
+
+    <input
+     id="cmdInput"
+     placeholder="Enter /help, /status, /menu…"
+     autocomplete="off"
+    >
+
+    <div class="actions">
+     <button class="btn primary">Execute command</button>
+     <button type="button" class="btn" id="clearConsole">
+      Clear
+     </button>
+    </div>
+
+   </form>
+
+   <div class="console" id="console" aria-live="polite">
+J.A.R.V.I.S. console initialized.
+Type /help to view available commands.
+   </div>
+
+  </div>
+
+ </div>
+
+</section>
+
+<!-- CODE LAB -->
+
+<section id="lab" class="panel page hidden">
+
+ <div class="pagehead">
+  <div>
+   <h2>Code Lab</h2>
+   <p>Choose a development workspace.</p>
+  </div>
+  <span class="badge">DEVELOPMENT</span>
+ </div>
+
+ <div class="tabs" id="langTabs"></div>
+
+ <div class="card">
+
+  <h3 id="labTitle">Python workspace</h3>
+
+  <p id="labDesc">
+   Python scripts, automation, data processing and APIs.
+  </p>
+
+  <label for="labNotes">
+   Project notes / requirements
+  </label>
+
+  <textarea
+   id="labNotes"
+   placeholder="Describe what you want to build…"
+  ></textarea>
+
+  <div class="actions">
+
+   <button class="btn primary" id="copyRequest">
+    Copy development request
+   </button>
+
+   <button class="btn" id="clearNotes">
+    Clear notes
+   </button>
+
+  </div>
+
+  <div class="hint" id="copyStatus">
+   This prepares a development request.
+  </div>
+
+ </div>
+
+ <div class="grid" style="margin-top:13px">
+
+  <div class="card">
+   <h3>Project architecture</h3>
+   <p>Plan components, APIs, data flow and deployment boundaries.</p>
+  </div>
+
+  <div class="card">
+   <h3>API development</h3>
+   <p>Design endpoints, schemas, authentication and error handling.</p>
+  </div>
+
+ </div>
+
+</section>
+
+<!-- DEVELOPER TOOLS -->
+
+<section id="tools" class="panel page hidden">
+
+ <div class="pagehead">
+  <div>
+   <h2>Developer tools</h2>
+   <p>Utilities for planning and reviewing software.</p>
+  </div>
+  <span class="badge">WORKBENCH</span>
+ </div>
+
+ <div class="grid" id="toolGrid"></div>
+
+ <div class="card" style="margin-top:13px">
+
+  <h3>Tool workspace</h3>
+
+  <p id="toolOutput">
+   Choose a tool above to prepare a focused work request.
+  </p>
+
+  <div class="actions">
+   <button class="btn primary" id="copyTool">
+    Copy request
+   </button>
+  </div>
+
+ </div>
+
+</section>
+
+<!-- SECURITY -->
+
+<section id="security" class="panel page hidden">
+
+ <div class="pagehead">
+  <div>
+   <h2>Security Center</h2>
+   <p>Defensive development and authorised reviews.</p>
+  </div>
+  <span class="badge">PROTECTION</span>
+ </div>
+
+ <div class="grid">
+
+  <div class="card">
+   <h3>Secure coding</h3>
+   <p>Threat-aware design and safe defaults.</p>
+   <button class="btn" data-security="Review my design for secure coding risks.">
+    Prepare review
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>Permission review</h3>
+   <p>Check whether applications request necessary permissions.</p>
+   <button class="btn" data-security="Review application permissions for least privilege.">
+    Prepare review
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>Input validation</h3>
+   <p>Validate and safely handle untrusted input.</p>
+   <button class="btn" data-security="Review input validation and output encoding.">
+    Prepare review
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>Dependency audit</h3>
+   <p>Identify vulnerable or unnecessary dependencies.</p>
+   <button class="btn" data-security="Plan a read-only dependency security audit.">
+    Prepare audit
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>Privacy protection</h3>
+   <p>Minimise collection and exposure of personal data.</p>
+   <button class="btn" data-security="Review privacy risks and data minimisation.">
+    Prepare review
+   </button>
+  </div>
+
+  <div class="card">
+   <h3>Authorised testing</h3>
+   <p>Define scope, permission and safe methods.</p>
+   <button class="btn" data-security="Create an authorised security testing plan.">
+    Prepare plan
+   </button>
+  </div>
+
+ </div>
+
+ <div class="card" style="margin-top:13px">
+
+  <h3>Prepared security request</h3>
+
+  <textarea
+   id="securityText"
+   placeholder="Select a security task above…"
+  ></textarea>
+
+  <button class="btn primary" id="copySecurity" style="margin-top:8px">
+   Copy request
+  </button>
+
+ </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="settings" class="panel page hidden">
+
+ <div class="pagehead">
+  <div>
+   <h2>Settings</h2>
+   <p>Adjust your interface preferences.</p>
+  </div>
+  <span class="badge">PREFERENCES</span>
+ </div>
+
+ <div class="grid">
+
+  <div class="card">
+
+   <h3>Interface configuration</h3>
+
+   <label for="displayName">Greeting</label>
+   <input id="displayName" value="sir">
+
+   <label for="density">Panel density</label>
+
+   <select id="density">
+    <option value="normal">Comfortable</option>
+    <option value="compact">Compact</option>
+   </select>
+
+   <div class="actions">
+    <button class="btn primary" id="saveSettings">
+     Save preferences
+    </button>
+   </div>
+
+  </div>
+
+  <div class="card">
+
+   <h3>Theme settings</h3>
+   <p>Choose your accent glow.</p>
+
+   <div class="tabs">
+    <button data-theme="cyan" class="active">Ice cyan</button>
+    <button data-theme="violet">Soft violet</button>
+    <button data-theme="mint">Aurora mint</button>
+   </div>
+
+   <label>
+    <input
+     class="switch"
+     type="checkbox"
+     id="motionToggle"
+     checked
+     style="width:auto"
+    >
+    Enable subtle transitions
+   </label>
+
+  </div>
+
+  <div class="card">
+
+   <h3>System preferences</h3>
+
+   <p>Clock and local interface feedback are enabled.</p>
+
+   <div class="actions">
+    <button class="btn" id="exportSettings">
+     Export settings
+    </button>
+   </div>
+
+  </div>
+
+  <div class="card">
+
+   <h3>Reset selections</h3>
+
+   <p>Restore default preferences.</p>
+
+   <button class="btn danger" id="resetSettings">
+    Reset preferences
+   </button>
+
+  </div>
+
+ </div>
+
+</section>
+
+</main>
+</div>
+
+<div class="footer">
+ J.A.R.V.I.S. · PERSONAL COMMAND SYSTEM · INTERFACE BUILD 3.0.0
+</div>
+
+<script>
+
+// ====================================
+// J.A.R.V.I.S. CORE INTERFACE
+// ====================================
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+const pages = $$('.page');
+const nav = $$('.nav button');
+
+// NAVIGATION
+
+function showPage(id) {
+
+ pages.forEach(page =>
+  page.classList.toggle('hidden', page.id !== id)
+ );
+
+ nav.forEach(button =>
+  button.classList.toggle('active', button.dataset.page === id)
+ );
+
+}
+
+nav.forEach(button => {
+
+ button.addEventListener('click', () => {
+  showPage(button.dataset.page);
+ });
+
+});
+
+// ====================================
+// COMMAND SYSTEM
+// ====================================
+
+function log(message) {
+
+ const consoleBox = $('#console');
+
+ consoleBox.textContent += '\n> ' + message;
+
+ consoleBox.scrollTop = consoleBox.scrollHeight;
+
+}
+
+const responses = {
+
+ '/help':
+ 'Available: /help, /menu, /code, /debug, /explain, /optimize, /review, /build, /status, /reset.',
+
+ '/menu':
+ 'Navigation: Dashboard, Commands, Code Lab, Developer Tools, Security Center, Settings.',
+
+ '/code':
+ 'Code Lab opened. Choose a language and describe your project.',
+
+ '/debug':
+ 'Debug workflow ready. Provide the error and relevant code.',
+
+ '/explain':
+ 'Explanation mode ready. Provide the concept or code.',
+
+ '/optimize':
+ 'Optimization review ready. Provide code and performance goals.',
+
+ '/review':
+ 'Code review ready. Provide the relevant files or code.',
+
+ '/build':
+ 'Build planning ready. Describe your project and constraints.',
+
+ '/status':
+ 'Interface ONLINE. Local UI READY. External JARVIS Core NOT CONNECTED.'
+
+};
+
+function runCommand(raw) {
+
+ const command = raw.trim().toLowerCase();
+
+ if (!command) return;
+
+ if (command === '/reset') {
+
+  localStorage.removeItem('jarvisPrefs');
+
+  applyPrefs({});
+
+  log('Preferences reset.');
+
+  return;
+ }
+
+ if (responses[command]) {
+
+  log(responses[command]);
+
+  if (command === '/menu') showPage('dashboard');
+
+  if (command === '/code') showPage('lab');
+
+ } else {
+
+  log('Unknown command. Type /help.');
+
+ }
+
+}
+
+$('#cmdForm').addEventListener('submit', event => {
+
+ event.preventDefault();
+
+ runCommand($('#cmdInput').value);
+
+ $('#cmdInput').value = '';
+
+});
+
+$('#clearConsole').onclick = () => {
+
+ $('#console').textContent = 'Console cleared.';
+
+};
+
+// QUICK COMMANDS
+
+$$('[data-command]').forEach(button => {
+
+ button.onclick = () => {
+
+  showPage('commands');
+
+  runCommand(button.dataset.command);
+
+ };
+
+});
+
+// COMMAND LIST
+
+const commands = [
+ '/help',
+ '/menu',
+ '/code',
+ '/debug',
+ '/explain',
+ '/optimize',
+ '/review',
+ '/build',
+ '/status',
+ '/reset'
+];
+
+$('#commandList').innerHTML = commands.map(command => `
+ <button data-run="${command}">
+  <strong>${command}</strong>
+  <span class="hint">Run command</span>
+ </button>
+`).join('');
+
+$$('[data-run]').forEach(button => {
+
+ button.onclick = () => runCommand(button.dataset.run);
+
+});
+
+// ====================================
+// CODE LAB
+// ====================================
+
+const languages = {
+
+ Python:'Python scripts, automation, data processing and APIs.',
+
+ JavaScript:'Browser interfaces, Node.js tools and applications.',
+
+ 'HTML/CSS':'Responsive layouts and interactive interfaces.',
+
+ 'C#':'Application development and .NET services.',
+
+ Unity:'Gameplay systems and Unity development.',
+
+ Android:'Android apps, Kotlin, Java and device integration.',
+
+ API:'REST endpoints, authentication and service integration.',
+
+ Architecture:'System components, data flow and deployment.'
+
+};
+
+let activeLang = 'Python';
+
+$('#langTabs').innerHTML = Object.keys(languages).map((language,index) => `
+ <button class="${index===0?'active':''}" data-lang="${language}">
+  ${language}
+ </button>
+`).join('');
+
+$$('[data-lang]').forEach(button => {
+
+ button.onclick = () => {
+
+  activeLang = button.dataset.lang;
+
+  $$('[data-lang]').forEach(item =>
+   item.classList.toggle('active', item === button)
+  );
+
+  $('#labTitle').textContent = activeLang + ' workspace';
+
+  $('#labDesc').textContent = languages[activeLang];
+
+ };
+
+});
+
+$('#copyRequest').onclick = () => {
+
+ copy(
+  `Please help me develop this ${activeLang} project.
+
+${languages[activeLang]}
+
+Requirements:
+${$('#labNotes').value}`
+ );
+
+};
+
+$('#clearNotes').onclick = () => {
+ $('#labNotes').value = '';
+};
+
+// ====================================
+// DEVELOPER TOOLS
+// ====================================
+
+const toolsList = [
+
+ ['Code generator','Create maintainable implementations.'],
+
+ ['Bug analyzer','Diagnose errors and unexpected behaviour.'],
+
+ ['UI architect','Plan layouts and interactions.'],
+
+ ['File planner','Design project structures.'],
+
+ ['Performance analyzer','Review performance bottlenecks.'],
+
+ ['Documentation writer','Create technical documentation.']
+
+];
+
+let selectedTool = '';
+
+$('#toolGrid').innerHTML = toolsList.map(([name,description]) => `
+ <div class="card">
+  <h3>${name}</h3>
+  <p>${description}</p>
+  <button class="btn" data-tool="${name}">
+   Select tool
+  </button>
+ </div>
+`).join('');
+
+$$('[data-tool]').forEach(button => {
+
+ button.onclick = () => {
+
+  selectedTool = button.dataset.tool;
+
+  $('#toolOutput').textContent =
+   selectedTool + ' selected. Add your project context.';
+
+ };
+
+});
+
+$('#copyTool').onclick = () => {
+
+ copy(
+  selectedTool
+   ? `Act as my ${selectedTool}. Help me with my project. State assumptions, risks and implementation steps.`
+   : 'Select a developer tool first.'
+ );
+
+};
+
+// ====================================
+// SECURITY CENTER
+// ====================================
+
+$$('[data-security]').forEach(button => {
+
+ button.onclick = () => {
+
+  $('#securityText').value = button.dataset.security;
+
+ };
+
+});
+
+$('#copySecurity').onclick = () => {
+
+ copy($('#securityText').value);
+
+};
+
+// ====================================
+// CLIPBOARD
+// ====================================
+
+async function copy(text) {
+
+ try {
+
+  await navigator.clipboard.writeText(text);
+
+  const status = $('#copyStatus');
+
+  if (status) {
+   status.textContent = 'Copied to clipboard.';
+  }
+
+ } catch (error) {
+
+  window.prompt('Copy this text:', text);
+
+ }
+
+}
+
+// ====================================
+// SETTINGS
+// ====================================
+
+function applyPrefs(p) {
+
+ const theme = p.theme || 'cyan';
+
+ const colors = {
+
+  cyan:'#72d4ff',
+
+  violet:'#b7a4ff',
+
+  mint:'#8de6c1'
+
+ };
+
+ document.documentElement.style.setProperty(
+  '--cyan',
+  colors[theme] || colors.cyan
+ );
+
+ $$('[data-theme]').forEach(button => {
+
+  button.classList.toggle(
+   'active',
+   button.dataset.theme === theme
+  );
+
+ });
+
+ $('#displayName').value = p.greeting || 'sir';
+
+ $('#density').value = p.density || 'normal';
+
+ $('#motionToggle').checked = p.motion !== false;
+
+ document.querySelectorAll('.panel').forEach(panel => {
+
+  panel.style.padding =
+   p.density === 'compact' ? '14px' : '20px';
+
+ });
+
+}
+
+let prefs = {};
+
+try {
+
+ prefs = JSON.parse(
+  localStorage.getItem('jarvisPrefs') || '{}'
+ );
+
+} catch(error) {
+
+ prefs = {};
+
+}
+
+applyPrefs(prefs);
+
+$$('[data-theme]').forEach(button => {
+
+ button.onclick = () => {
+
+  prefs.theme = button.dataset.theme;
+
+  applyPrefs(prefs);
+
+ };
+
+});
+
+$('#saveSettings').onclick = () => {
+
+ prefs = {
+
+  ...prefs,
+
+  greeting:$('#displayName').value,
+
+  density:$('#density').value,
+
+  motion:$('#motionToggle').checked
+
+ };
+
+ localStorage.setItem(
+  'jarvisPrefs',
+  JSON.stringify(prefs)
+ );
+
+ applyPrefs(prefs);
+
+ alert('Preferences saved.');
+
+};
+
+$('#resetSettings').onclick = () => {
+
+ if (confirm('Restore default preferences?')) {
+
+  localStorage.removeItem('jarvisPrefs');
+
+  prefs = {};
+
+  applyPrefs({});
+
+ }
+
+};
+
+$('#exportSettings').onclick = () => {
+
+ const blob = new Blob(
+  [JSON.stringify(prefs,null,2)],
+  {type:'application/json'}
+ );
+
+ const link = document.createElement('a');
+
+ link.href = URL.createObjectURL(blob);
+
+ link.download = 'jarvis-interface-settings.json';
+
+ link.click();
+
+ URL.revokeObjectURL(link.href);
+
+};
+
+// ====================================
+// SYSTEM CLOCK
+// ====================================
+
+function clock() {
+
+ const now = new Date();
+
+ $('#clock').textContent = now.toLocaleTimeString();
+
+}
+
+clock();
+
+setInterval(clock,1000);
+
+</script>
+
+</body>
+</html>
